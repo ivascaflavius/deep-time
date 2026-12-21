@@ -1,0 +1,13 @@
+# JetBrains IDEs (IntelliJ IDEA, WebStorm)
+.idea/
+*.iml
+*.iws
+out/
+
+# Operating systems
+.DS_Store
+Thumbs.db
+
+# Node (only used to run the tests)
+node_modules/
+npm-debug.log*

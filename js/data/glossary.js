@@ -1,0 +1,23 @@
+// At most 60 words each (checked by the tests). Unlocked when first met in play.
+export const GLOSSARY = {
+  superposition: ['Superposition', 'Rock layers pile up from the bottom. Unless the beds have been overturned, each one is younger than the bed below it. A date for one bed therefore limits every bed above and below.'],
+  indexfossil: ['Index fossil', 'A fossil group that lived for a known stretch of time. If two groups lie in the same bed, the bed formed while both were alive, so its age must fall where their ranges overlap.'],
+  radiometric: ['Radiometric dating', 'Uranium-238 decays to lead-206 at a steady rate, halving every 4,468 million years. Zircon crystals lock in uranium when they form, so the ratio of lead to uranium works like a clock.'],
+  carbon14: ['Why not carbon-14?', 'Carbon-14 decays quickly: half is gone in about 5,700 years, and almost none is left after roughly 50,000. Every bed here is far older, so there is nothing left to measure.'],
+  ashbed: ['Ash bed', 'A volcano can dust a wide area in days. The ash settles as a thin band that contains zircon crystals formed at the time, which makes it one of the best things to date.'],
+  environment: ['Reading environments', 'Rock records the place it formed. Ripples need moving water, salt needs evaporation, scratched stones need ice. One clue often fits several places, so look for a second.'],
+  unconformity: ['Unconformity', 'A buried erosion surface. Rock was worn away, or never laid down, before new beds covered it. The gap can hide tens of millions of years.'],
+  tilting: ['Tilted beds', 'Sediment settles in nearly flat sheets. If beds slope steeply, something tilted them after they formed. Flat beds on top must have arrived later still.'],
+  fault: ['Fault', 'A break along which rock has moved. A fault is younger than everything it cuts, and older than any bed that lies across it unbroken.'],
+  dyke: ['Igneous dyke', 'A sheet of molten rock that forced its way up through older rock and cooled. It bakes the edges it touches. Like a fault, it is younger than whatever it cuts.'],
+  crosscutting: ['Cross-cutting relationships', 'If one feature cuts another, the one doing the cutting is younger. If two features never touch, the rocks may not tell you which came first.'],
+  overturned: ['Overturned beds', 'Strong folding can flip a stack of rock upside down, leaving the oldest bed on top. Only way-up clues inside the beds reveal it.'],
+  wayup: ['Way-up clues', 'Features that show which side of a bed was originally the top: mud cracks taper downwards, grains get finer upwards, and ripple crests point up.'],
+  extinction: ['Mass extinction', 'A short time in which a large share of species vanished. Five great ones are usually counted. Several of the period boundaries in this game sit at or near them.'],
+  period: ['Geological period', 'A named slice of Earth history, such as the Jurassic. Boundaries are agreed internationally and tied to changes recorded in the rocks, many of them changes in fossils.'],
+  matrix: ['Matrix', 'The rock surrounding a fossil. Preparators remove it grain by grain. How hard the matrix is decides how long a specimen takes.'],
+  diagnostic: ['Diagnostic features', 'The parts that tell one group from another, such as an ammonoid’s zigzag sutures. A beautiful fossil without them may never be named.'],
+  evidence: ['Evidence and confidence', 'Scientists publish how sure they are, not just what they think. Being openly unsure costs little. Being certain and wrong costs a reputation.'],
+  absence: ['Absence of evidence', 'Most living things leave no fossil at all. Not finding a group in a bed does not show that it was missing from the world.'],
+  microfossil: ['Microfossils', 'Fossils best seen under a lens. They are small, plentiful and widespread, so a handful of rock can date a bed when large fossils are missing.'],
+};

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deep Time: dig, read the rocks, work out what happened</title>
+<meta name="description" content="A browser game about geology. Excavate fossils by hand, date the beds, and work out what happened to a cliff over hundreds of millions of years.">
+<meta name="theme-color" content="#0B0907">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Deep Time">
+<meta property="og:description" content="Every cliff is a crime scene millions of years old. Dig carefully, read the rocks, and work out what happened.">
+<meta property="og:url" content="https://ivascaflavius.github.io/deep-time/">
+<meta property="og:image" content="https://ivascaflavius.github.io/deep-time/img/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body data-state="menu">
+<noscript>Deep Time needs JavaScript.</noscript>
+<main id="screen-menu" class="screen"></main>
+<main id="screen-select" class="screen column"></main>
+<main id="screen-play" class="screen">
+  <header id="topbar">
+    <button id="pause" class="iconbtn" aria-label="Pause menu"></button>
+    <div class="hourbox"><span id="hours" role="status"></span><div class="hourtrack"><i id="hourbar"></i></div></div>
+    <button id="mute" class="iconbtn"></button>
+  </header>
+  <aside id="side"></aside>
+  <section id="work">
+    <div id="coach" hidden role="status"></div>
+    <div id="stage">
+      <canvas id="cliff" role="img" aria-label="The cliff. Tap a bed to read it, or use the bed list in the notebook."></canvas>
+      <canvas id="block" hidden role="img" aria-label="The excavation block. Drag to dig."></canvas>
+      <div id="dating" hidden></div>
+      <div id="card" class="paper" hidden></div>
+    </div>
+    <div id="meters" hidden></div>
+  </section>
+  <nav id="tools" aria-label="Tools"></nav>
+  <aside id="notebook" class="paper" aria-label="Field notebook"></aside>
+</main>
+<main id="screen-reveal" class="screen"></main>
+<main id="screen-museum" class="screen column"></main>
+<main id="screen-page" class="screen column"></main>
+<div id="veil" hidden><div class="contours"></div><p>Surveying the cliff…</p></div>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
