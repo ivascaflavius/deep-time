@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   --night: #0b0907; --night-2: #17120d; --night-3: #241c14; --line: #4b3d2b;
   --bone: #efe3c8; --sand: #d9b98a; --ochre: #e0a04a; --muted: #bfae90;
   --paper: #e4d6b6; --paper-2: #d8c8a4; --ink: #2a211a; --ink-2: #5a4937; --rule: #b7a27b; --stamp: #7a2d1c;
@@ -199,3 +200,10 @@ dialog::backdrop { background: rgba(5, 4, 3, 0.72); }
   .menu { justify-content: center; } .menu-list { grid-template-columns: 1fr 1fr; max-width: 720px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Paper stays light, so browsers must not darken the fields on it. */
+.paper { color-scheme: only light; }
+
+/* js/errors.js */
+.broken { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: var(--night); overflow: auto; }
+.broken p { margin: 0; max-width: 60ch; overflow-wrap: anywhere; } .broken .soft { color: var(--muted); font-size: 0.85rem; }

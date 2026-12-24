@@ -20,6 +20,7 @@ Only actions spend hours, so there is no clock. Every hour spent cleaning a skul
 - **Three difficulties.** Normal and hard add unconformities, tilting, faults, dykes and an order-of-events task. Hard cliffs are occasionally upside down.
 - **Shareable sites.** A site is fully described by its link: `?seed=K7Q2MX&d=normal`, where `d` is `easy`, `normal` or `hard`.
 - **A daily site**, the same for everyone, based on the UTC date.
+- **Works offline** once it has loaded, and can be installed from Settings. The menu says when there's a new version.
 - **Saves itself** in the browser after every action. Use Settings to export or import a save.
 
 ## Run it locally
@@ -30,12 +31,14 @@ ES modules need a web server; opening `index.html` as a file will not work.
 python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
+Local copies skip the offline worker, so you always see your latest edit. Add `?sw` to the address to try it.
+
 ## Tests
 
 The tests are headless, have no dependencies, and need Node 20 or newer.
 
 ```sh
-npm test                          # 1,000 seeds per difficulty
+npm test                          # everything, with 1,000 seeds per difficulty
 node tests/gen.test.mjs 5000      # more seeds
 ```
 
@@ -43,8 +46,7 @@ They check that every site has exactly one solution, that it is affordable, that
 
 ## Deploy to GitHub Pages
 
-1. Push to `main`.
-2. On GitHub, open **Settings → Pages**, choose **Deploy from a branch**, then `main` and `/ (root)`.
+Every push to `main` runs the tests, then publishes to GitHub Pages if they pass (`.github/workflows/pages.yml`). Once per repository, set **Settings → Pages → Source** to **GitHub Actions**.
 
 All paths are relative, so it also works in a fork under another name. If you do fork it, update the absolute `og:` links in `index.html`.
 
@@ -65,7 +67,10 @@ js/gen/structure.js   tilts, faults, dykes, unconformities, and the cliff as a h
 js/gen/fossilArt.js   procedural drawings for all 25 fossil groups
 js/logic/             constraint solver, scoring, excavation model
 js/ui/                screens and rendering
-tests/gen.test.mjs    headless tests
+js/navigation.js      the Back button, one step at a time
+js/updates.js, sw.js  offline play, installing and updates
+js/errors.js          what people see if something breaks
+tests/                headless tests: sites and rules, Back, and what gets published
 spec/                 the original build specification
 ```
 

@@ -5,7 +5,9 @@ import { SIMPLIFIED } from '../data/notes.js';
 import { DIFFICULTIES } from '../gen/site.js';
 import { rankFor, isUnlocked } from '../logic/scoring.js';
 import * as store from '../storage.js';
-import { h, fill, icon, confirmBox, toast } from './dom.js';
+import { h, fill, icon, confirmBox, modal, toast } from './dom.js';
+import { canInstall, install, isApple, updateReady } from '../updates.js';
+import { APP_VERSION } from '../version.js';
 import * as audio from '../audio.js';
 
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
@@ -21,6 +23,7 @@ export function renderMenu(root, app) {
   fill(root, app.backdrop, h('div.menu',
     h('h1', 'Deep Time'), h('p.tagline', 'Every cliff is a crime scene millions of years old.'),
     h('div.menu-list',
+      updateReady() && item('Update', 'A new version is ready', () => app.update()),
       busy && item('Continue', siteName(c.seed), () => app.resume(), '.main'),
       !data.tutorialDone && !(busy && c.tutorial) && item('Learn to dig', 'A short training site, about four minutes', () => app.start('tutorial', 'easy'), busy ? '' : '.main'),
       item('New site', 'Pick a difficulty or enter a code', () => app.go('select'), data.tutorialDone && !busy ? '.main' : ''),
@@ -62,7 +65,8 @@ const PAGES = {
     h('p', 'Deep Time is a browser game about reading rocks. Dig carefully, weigh the evidence, and work out what happened.'),
     h('p', 'Period dates follow the ', h('a', { href: 'https://stratigraphy.org/chart', rel: 'noopener', target: '_blank' }, 'International Chronostratigraphic Chart'), ' of the International Commission on Stratigraphy. Fossil ranges are rounded for play.'),
     h('p', 'Every cliff and fossil is drawn by code from its site code. Nothing you do leaves this device: there are no accounts, trackers or servers.'),
-    h('p', 'Made by Flavius Ivasca and built with AI (Claude). Free software under the GNU General Public License, version 3. ', h('a', { href: 'https://github.com/ivascaflavius/deep-time', rel: 'noopener', target: '_blank' }, 'Source code on GitHub'), '.')]],
+    h('p', 'Made by Flavius Ivasca and built with AI (Claude). Free software under the GNU General Public License, version 3. ', h('a', { href: 'https://github.com/ivascaflavius/deep-time', rel: 'noopener', target: '_blank' }, 'Source code on GitHub'), '.'),
+    h('p.muted', `Version ${APP_VERSION}`)]],
   settings: ['Settings', settings],
 };
 
@@ -90,6 +94,8 @@ function settings(app) {
       toggle('left', 'Left-handed layout', 'Mirrors the tools and the side panels', () => app.applySettings())),
     h('section.entry', h('h3', 'Looks'), h('p.muted', 'Earned with career ranks. They never change how a tool works.'),
       h('div.fields', choices('tool', 'Tool handles', { id: 'iron' }, 'tool'), choices('museum', 'Museum halls', { id: 'lamplit' }, 'museum'))),
+    canInstall() && h('section.entry', h('h3', 'Install'), h('p.muted', 'Opens like an app, and works offline.'),
+      h('button.btn', { onclick: () => (isApple() ? modal({ title: 'Add to your home screen', body: ['Open the browser’s Share menu, then choose Add to Home Screen.'] }) : install()) }, 'Install')),
     h('section.entry', h('h3', 'Your save'), h('p.muted', 'Everything is stored in this browser only. Export a copy before clearing browser data.'), file,
       h('div.row.wrap', h('button.btn', { onclick: () => app.exportSave() }, 'Export'), h('button.btn', { onclick: () => file.click() }, 'Import'),
         h('button.btn.danger', { onclick: async () => { if (await confirmBox('Erase everything?', 'This removes your museum, career, settings and current site. It cannot be undone.', 'Erase', 'danger')) { store.reset(); app.reloadSave(); app.go('menu'); } } }, 'Reset'))),

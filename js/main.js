@@ -19,6 +19,11 @@ import { playReveal, renderResults } from './ui/publish.js';
 import { renderMuseum } from './ui/museum.js';
 import { renderMenu, renderSelect, renderPage, siteName, today } from './ui/pages.js';
 import { renderCoach } from './ui/tutorial.js';
+import { createNavigation } from './navigation.js';
+import { startUpdates, lookForUpdate, switchToUpdate } from './updates.js';
+import { APP_VERSION } from './version.js';
+
+document.documentElement.dataset.version = APP_VERSION; // for errors.js
 
 const PLAY = ['survey', 'excavate', 'dating'];
 const SCREENS = { menu: 'menu', select: 'select', survey: 'play', excavate: 'play', dating: 'play', reveal: 'reveal', results: 'reveal', museum: 'museum', page: 'page' };
@@ -37,10 +42,11 @@ const app = {
     document.querySelectorAll('.screen').forEach((el) => el.classList.toggle('active', el.id === `screen-${SCREENS[state]}`));
     audio.setWind(['survey', 'reveal'].includes(state));
     this.setNote(false);
-    if (!PLAY.includes(state) && state !== 'results' && state !== 'reveal' && state !== 'page') history.replaceState(null, '', location.pathname);
+    if (!PLAY.includes(state) && state !== 'results' && state !== 'reveal' && state !== 'page') history.replaceState(history.state, '', location.pathname);
     this[`show_${state}`]?.(params);
   },
-  show_menu() { renderMenu($('#screen-menu'), this); },
+  show_menu() { renderMenu($('#screen-menu'), this); lookForUpdate(); },
+  async update() { if (!(await switchToUpdate())) toast('Close the other Deep Time tabs first, then update.', true); },
   show_select({ shared } = {}) { renderSelect($('#screen-select'), this, shared); },
   show_museum() { this.met('absence'); renderMuseum($('#screen-museum'), this); },
   show_page({ page }) { this.page = page; renderPage($('#screen-page'), this, page); },
@@ -167,7 +173,8 @@ const app = {
     if (c && !c.done && (c.spent > 0 || c.quarries.length)) {
       if (!(await confirmBox('Leave your current site?', `${siteName(c.seed)} is unfinished. Starting another site discards its progress.`, 'Start the new site', 'danger'))) return;
     }
-    const site = seed === 'tutorial' ? tutorialSite() : await this.search(() => createSearch(seed, d));
+    const site = seed === 'tutorial' ? tutorialSite() : await this.search(() => createSearch(seed, d)).catch(() => null);
+    if (!site) return; // search() has said why
     this.begin(new Game(site));
     if (lesson) { const L = LESSONS[lesson]; if (!store.data.lessons.includes(lesson)) store.data.lessons.push(lesson); this.save(); await modal({ title: L.title, body: [L.text], buttons: [{ label: 'Start digging', value: 1, kind: 'primary' }] }); }
   },
@@ -202,7 +209,7 @@ const app = {
     store.data.current = game.s;
     this.prep.tool = 'hammer';
     this.cliff.setGame(game);
-    if (!game.site.tutorial) history.replaceState(null, '', `?seed=${encodeURIComponent(game.site.seed)}&d=${game.site.difficulty}`);
+    if (!game.site.tutorial) history.replaceState(history.state, '', `?seed=${encodeURIComponent(game.site.seed)}&d=${game.site.difficulty}`);
     const s = game.site.structure;
     if (s.breaks.length) this.met('unconformity'); if (s.tilted) this.met('tilting');
     if (s.hasFault) this.met('fault'); if (s.hasDyke) this.met('dyke'); if (s.hasFault || s.hasDyke) this.met('crosscutting');
@@ -280,6 +287,20 @@ const app = {
   resize() { this.cliff.resize(); this.prep.resize(); this.dating?.resize(); },
 };
 
+const BACK = {
+  'close-dialog': () => [...document.querySelectorAll('dialog[open]')].at(-1).close(),
+  'close-notebook': () => app.setNote(false),
+  cliff: () => app.go('survey'),
+  pause: () => app.pause(),
+  results: () => app.go('results'),
+  menu: () => app.go('menu'),
+  'leave-page': () => app.leavePage(),
+};
+const navigation = createNavigation({
+  where: () => ({ state: app.state, dialog: !!document.querySelector('dialog[open]'), note: app.noteOpen }),
+  act: (action) => BACK[action](),
+});
+
 function makeBackdrop() {
   const c = h('canvas.backdrop', { 'aria-hidden': 'true' });
   setTimeout(() => {
@@ -310,7 +331,11 @@ function boot() {
 
   addEventListener('pointerdown', () => { if (!app.paused) audio.unlock(); if (app.state === 'survey') audio.setWind(true); }, { capture: true });
   const away = () => { audio.pause(); if (app.prep.stroke) app.prep.finish(); if (app.game) app.save(); };
-  document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else if (!app.paused) { audio.resume(); app.prep.wake(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else { if (!app.paused) { audio.resume(); app.prep.wake(); } if (app.state === 'menu') lookForUpdate(); } });
+  addEventListener('app-broken', () => audio.pause());
+  // The screen, the notebook and dialogs all show on <body>.
+  new MutationObserver(navigation.refresh).observe(document.body, { childList: true, attributes: true, attributeFilter: ['data-state', 'class'] });
+  startUpdates(() => { if (app.state === 'menu') renderMenu($('#screen-menu'), app); });
   addEventListener('blur', away);
   addEventListener('focus', () => { if (!app.paused) audio.resume(); });
   addEventListener('pagehide', away);
